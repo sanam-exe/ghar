@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tournament Creation Form</title>
+  <link rel="stylesheet" href="form.css">
+  <style>
+    .error-message {
+      color: #d32f2f;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+    }
+
+    .success-message {
+      color: #388e3c;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+    }
+
+    .loading {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="title">Tournament Creation Form</h1>
+
+  <div class="form-frame">
+    <form id="tournamentForm">
+
+      <div class="left-section">
+
+        <label>Tournament Name</label>
+        <input type="text" id="tournamentName" required>
+
+        <label>Game</label>
+        <input type="text" id="game" required>
+
+        <label>Date and Time</label>
+        <input type="datetime-local" id="dateTime" required>
+
+        <label>Max Participation</label>
+        <input type="number" id="maxParticipants" required>
+
+        <label>Entry Fee</label>
+        <input type="number" id="entryFee" step="0.01" required>
+
+        <label>Tournament Description</label>
+        <textarea id="description"></textarea>
+
+      </div>
+
+      <div class="right-section">
+        <h2>Prize Details</h2>
+
+        <label>First Place</label>
+        <input type="number" id="firstPlace" step="0.01">
+
+        <label>Second Place</label>
+        <input type="number" id="secondPlace" step="0.01">
+
+        <label>Third Place</label>
+        <input type="number" id="thirdPlace" step="0.01">
+
+        <label>Man of the Match</label>
+        <input type="number" id="manOfMatch" step="0.01">
+
+      </div>
+
+      <div class="submit-container">
+        <button type="submit" class="submit-btn" id="submitBtn">Submit</button>
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+      </div>
+
+    </form>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+
+    document.getElementById('tournamentForm').addEventListener('submit', handleCreateTournament);
+
+    async function handleCreateTournament(e) {
+      e.preventDefault();
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showError('Please login first');
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 1500);
+        return;
+      }
+
+      const formData = {
+        name: document.getElementById('tournamentName').value.trim(),
+        game: document.getElementById('game').value.trim(),
+        dateTime: document.getElementById('dateTime').value,
+        maxParticipants: parseInt(document.getElementById('maxParticipants').value),
+        entryFee: parseFloat(document.getElementById('entryFee').value),
+        description: document.getElementById('description').value.trim(),
+        firstPlace: parseFloat(document.getElementById('firstPlace').value) || 0,
+        secondPlace: parseFloat(document.getElementById('secondPlace').value) || 0,
+        thirdPlace: parseFloat(document.getElementById('thirdPlace').value) || 0,
+        manOfMatch: parseFloat(document.getElementById('manOfMatch').value) || 0
+      };
+
+      if (!formData.name || !formData.game || !formData.dateTime || !formData.maxParticipants || !formData.entryFee) {
+        showError('Please fill in all required fields');
+        return;
+      }
+
+      try {
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('loading');
+
+        const response = await fetch(`${API_URL}/tournaments`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          showSuccess('Tournament created successfully! Redirecting...');
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 2000);
+        } else {
+          showError(data.error || 'Failed to create tournament');
+        }
+      } catch (error) {
+        console.error('Create tournament error:', error);
+        showError('Failed to create tournament. Please check your connection.');
+      } finally {
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('loading');
+      }
+    }
+
+    function showError(message) {
+      const errorMessage = document.getElementById('errorMessage');
+      const successMessage = document.getElementById('successMessage');
+      errorMessage.textContent = message;
+      errorMessage.style.display = 'block';
+      successMessage.style.display = 'none';
+    }
+
+    function showSuccess(message) {
+      const successMessage = document.getElementById('successMessage');
+      const errorMessage = document.getElementById('errorMessage');
+      successMessage.textContent = message;
+      successMessage.style.display = 'block';
+      errorMessage.style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>
