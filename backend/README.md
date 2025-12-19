@@ -11,7 +11,7 @@ npm install
 ### 2. Create Environment File
 Create a `.env` file in the backend directory with:
 ```
-DB_HOST=localhost
+DB_HOST=localhost 
 DB_USER=root
 DB_PASSWORD=
 DB_NAME=gaming_ghar

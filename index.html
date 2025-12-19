@@ -14,22 +14,27 @@
 
     body {
       height: 100vh;
-      background: linear-gradient(to bottom right, #d9f8e3, #c9d7f3, #e4cbf5);
+      overflow: hidden;
+      background: linear-gradient(to bottom right, #d9f8e3, #c9d7f3);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      position: relative;
     }
 
     .logo {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
       text-align: center;
-      margin-bottom: 30px;
     }
 
     .logo img {
-      width: 400px;
-      max-width: 90%;
+      width: 5  00px;
+      max-width: 60%;
       height: auto;
     }
 
@@ -149,20 +154,23 @@
   </div>
 
   <div class="login-box">
-    <input type="text" id="identifier" placeholder="Phone number or Email" />
-    <input type="password" id="password" placeholder="Password" />
-    <button class="login-btn" id="loginBtn">Log In</button>
-    <div class="error-message" id="errorMessage"></div>
-    <a href="#">Forgot Password?</a>
-    <button class="create-btn" onclick="window.location.href='register.html'">Create Account</button>
+    <form id="loginForm">
+      <input type="text" id="identifier" placeholder="Phone number or Email" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button type="submit" class="login-btn" id="loginBtn">Log In</button>
+      <div class="error-message" id="errorMessage"></div>
+      <a href="#">Forgot Password?</a>
+      <button type="button" class="create-btn" onclick="window.location.href='reg.html'">Create Account</button>
+    </form>
   </div>
 
   <script>
     const API_URL = 'http://localhost:5000/api';
 
-    document.getElementById('loginBtn').addEventListener('click', handleLogin);
+    document.getElementById('loginForm').addEventListener('submit', handleLogin);
 
-    async function handleLogin() {
+    async function handleLogin(e) {
+      e.preventDefault();
       const identifier = document.getElementById('identifier').value.trim();
       const password = document.getElementById('password').value.trim();
       const errorMessage = document.getElementById('errorMessage');
@@ -210,10 +218,13 @@
 
     document.getElementById('password').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') {
-        handleLogin();
+        document.getElementById('loginForm').dispatchEvent(new Event('submit'));
       }
     });
   </script>
+
+  <!-- Footer -->
+
 
 </body>
 </html>

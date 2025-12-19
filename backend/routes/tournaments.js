@@ -12,5 +12,6 @@ router.post('/', authMiddleware, tournamentController.create);
 router.put('/:id', authMiddleware, tournamentController.update);
 router.delete('/:id', authMiddleware, tournamentController.delete);
 router.get('/creator/my-tournaments', authMiddleware, tournamentController.getByCreator);
+router.post('/:id/join', authMiddleware, tournamentController.join);
 
 module.exports = router;

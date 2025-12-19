@@ -6,7 +6,7 @@ exports.create = async (req, res) => {
     const { name, game, dateTime, maxParticipants, entryFee, description, firstPlace, secondPlace, thirdPlace, manOfMatch } = req.body;
 
     // Validation
-    if (!name || !game || !dateTime || !maxParticipants || !entryFee) {
+    if (!name || !game || !dateTime || !maxParticipants) {
       return res.status(400).json({ error: 'Required fields missing' });
     }
 
@@ -136,5 +136,47 @@ exports.getByCreator = async (req, res) => {
   } catch (error) {
     console.error('Get creator tournaments error:', error);
     res.status(500).json({ error: 'Failed to fetch tournaments', message: error.message });
+  }
+};
+
+// Join tournament
+exports.join = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user.userId;
+
+    // Check if tournament exists
+    const tournament = await Tournament.getById(id);
+    if (!tournament) {
+      return res.status(404).json({ error: 'Tournament not found' });
+    }
+
+    // Check if user is the creator (can't join own tournament)
+    if (tournament.created_by === userId) {
+      return res.status(400).json({ error: 'Cannot join your own tournament' });
+    }
+
+    // Check if tournament is in the future
+    const tournamentDate = new Date(tournament.date_time);
+    if (tournamentDate <= new Date()) {
+      return res.status(400).json({ error: 'Cannot join past tournaments' });
+    }
+
+    // Add participant
+    await Tournament.addParticipant(id, userId);
+
+    res.json({ 
+      message: 'Successfully joined tournament',
+      tournamentName: tournament.name
+    });
+  } catch (error) {
+    console.error('Join tournament error:', error);
+    
+    // Handle duplicate entry error
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(400).json({ error: 'You have already joined this tournament' });
+    }
+    
+    res.status(500).json({ error: 'Failed to join tournament', message: error.message });
   }
 };

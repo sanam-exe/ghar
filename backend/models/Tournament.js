@@ -100,6 +100,12 @@ class Tournament {
     const [rows] = await pool.execute(query, [userId]);
     return rows;
   }
+
+  static async addParticipant(tournamentId, userId) {
+    const query = 'INSERT INTO tournament_participants (tournament_id, user_id) VALUES (?, ?)';
+    const [result] = await pool.execute(query, [tournamentId, userId]);
+    return result;
+  }
 }
 
 module.exports = Tournament;

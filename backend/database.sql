@@ -38,6 +38,19 @@ CREATE TABLE IF NOT EXISTS tournaments (
   INDEX idx_created_by (created_by)
 );
 
+-- Create tournament_participants table
+CREATE TABLE IF NOT EXISTS tournament_participants (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  tournament_id INT NOT NULL,
+  user_id INT NOT NULL,
+  joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (tournament_id) REFERENCES tournaments(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  UNIQUE KEY unique_participant (tournament_id, user_id),
+  INDEX idx_tournament (tournament_id),
+  INDEX idx_user (user_id)
+);
+
 -- Sample data (optional)
 -- INSERT INTO users (phone, email, username, password) VALUES 
 -- ('9841234567', 'user1@example.com', 'gamer1', '$2a$10$...');
